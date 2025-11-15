@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Enhanced Expense Splitter</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <link rel="icon" href="https://cdn.jsdelivr.net/gh/vantough/expense-splitter/icon.png" type="image/png">
+
+    <!-- Chart.js for Pie Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container" id="app">
+        <h1 class="text-center expense-header expense-header-title">Expense Splitter</h1>
+
+        <!-- Participants Input -->
+        <div class="form-group">
+            <label for="names">Names:</label>
+            <div class="chip-container" id="chipContainer">
+                <input type="text" class="chip-input" id="chipInput" placeholder="Add names, comma separated" title="Enter participant names separated by commas.">
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- Expense Form -->
+        <h3 class="expense-header-secondary">Add Expense</h3>
+
+        <div class="form-row">
+            <div class="form-group col-md-3 col-sm-6">
+                <label>Description:</label>
+                <input type="text" class="form-control" id="description" placeholder="e.g., Dinner">
+            </div>
+
+            <div class="form-group col-md-3 col-sm-6">
+                <label>Payer:</label>
+                <select class="form-control" id="payer">
+                    <option value="">Select Payer</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-2 col-sm-6">
+                <label>Amount:</label>
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text amount-icon">₹</span>
+                    </div>
+                    <input type="number" class="form-control" id="amount" placeholder="e.g., 60" 
+                           oninput="updateRemainingAmount(); updateRemainingPercentage();">
+                </div>
+            </div>
+
+            <div class="form-group col-md-4 col-sm-6">
+                <label>Split Type:</label>
+                <select class="form-control" id="splitType" onchange="showSplitDetails()">
+                    <option value="equal">Equally</option>
+                    <option value="unequal">Unequally</option>
+                    <option value="shares">By Shares</option>
+                    <option value="percentages">By Percentages</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="splitDetails" style="display:none;"></div>
+
+        <button class="btn btn-primary" onclick="addExpense()">Add Expense</button>
+
+        
+
+        <!-- Record Payment
+        <div id="recordPaymentForm">
+            <h3 class="expense-header-secondary">
+                <span onclick="togglePaymentForm()" style="cursor: pointer;">Record Payment</span>
+            </h3> -->
+          <hr>
+        <!-- Record Payment Section -->
+        <div id="recordPaymentForm" >
+        <h3 class="expense-header-secondary"> <span onclick="togglePaymentForm()" style="cursor: pointer;"> Record Payment </span>
+                <svg class="recordpayment-icon" id="togglePaymentForm" onclick="togglePaymentForm()" xmlns="http://www.w3.org/2000/svg" height="36px" viewBox="0 -960 960 960" width="36px" fill="#000000">
+                    <path d="M480-328.93 224.93-584l62.4-62.41L480-453.74l192.67-192.67 62.4 62.41L480-328.93Z"/>
+                </svg>
+            </h3>
+            <div id="paymentFormContent" class="form-row">
+                    <div class="form-group col-md-3 col-sm-6">
+                        <label for="paymentPayer">Payer:</label>
+                        <select class="form-control" id="paymentPayer"><option value="">Select Payer</option></select>
+                    </div>
+                    <div class="form-group col-md-3 col-sm-6">
+                        <label for="paymentPayee">Receiver:</label>
+                        <select class="form-control" id="paymentPayee"><option value="">Select Payee</option></select>
+                    </div>
+                      <div class="form-group col-md-3 col-sm-6">
+            <label for="paymentCategory">Category:</label>
+            <select class="form-control" id="paymentCategory">
+                <option value="">Select Category</option>
+                <option value="Rent">Rent</option>
+                <option value="Power">Power</option>
+                <option value="Water">Water</option>
+                <option value="Food">Food</option>
+            </select>
+        </div>
+                    <div class="form-group col-md-2 col-sm-6">
+                        <label for="paymentAmount">Amount:</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text amount-icon">₹</span>
+                            </div>
+                            <input type="number" class="form-control" id="paymentAmount" placeholder="Amount">
+                        </div>
+                    </div>
+                <!-- Record Payment Button -->
+                <div class="form-group col-md-4 col-sm-12" >
+                        <button class="btn btn-info" id="recordPaymentBtn" onclick="recordPayment()">Record Payment</button>
+                </div>
+            </div>
+        </div>
+            <div id="paymentFormContent" class="form-row">
+                <div class="form-group col-md-3">
+                    <label>Payer:</label>
+                    <select class="form-control" id="paymentPayer"><option value="">Select Payer</option></select>
+                </div>
+
+                <div class="form-group col-md-3">
+                    <label>Receiver:</label>
+                    <select class="form-control" id="paymentPayee"><option value="">Select Payee</option></select>
+                </div>
+
+                <div class="form-group col-md-2">
+                    <label>Amount:</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text amount-icon">₹</span>
+                        </div>
+                        <input type="number" class="form-control" id="paymentAmount" placeholder="Amount">
+                    </div>
+                </div>
+
+                <div class="form-group col-md-4">
+                    <button class="btn btn-info mt-4" onclick="recordPayment()">Record Payment</button>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- Expense Table -->
+        <div class="table-header" id="table-header" style="display:none;">
+            <h3 class="expense-header-secondary">Expense Details</h3>
+        </div>
+
+        <div class="table-responsive" id="expenseTable" style="display:none;">
+            <table class="table table-bordered" id="expensesTable">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Action</th>
+                        <th>Description</th>
+                        <th>Payer</th>
+                        <th>Amount</th>
+                        <th>Split Details</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <h5 id="recordedPaymentsHeader" style="display:none;">Recorded Payments</h5>
+        <div id="paymentsList" style="display:none;"></div>
+
+        <div class="actions-container">
+            <button class="btn btn-success" id="calculateButton" style="display:none;" onclick="calculateBalances()">
+                Calculate Balances & Split Details
+            </button>
+
+            <div class="total-expense-summary" id="total-expense-summary" style="display:none;">
+                <span>Total Expense:</span>
+                <span id="totalExpense">₹0.00</span>
+            </div>
+        </div>
+
+        <!-- BALANCES + PIE CHART -->
+        <div id="balanceandsplit" style="display:none;">
+            <hr>
+            <h3 class="expense-header-secondary">Balances</h3>
+
+            <table class="table table-bordered" id="balancesTable">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Balance (₹)</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <!-- 📊 PIE CHART SECTION -->
+            <h3 class="expense-header-secondary">Expense Contribution Chart</h3>
+            <div class="chart-container" style="width: 100%; max-width: 500px; margin: auto;">
+                <canvas id="expensePieChart"></canvas>
+            </div>
+
+            <div id="settlementSection">
+                <hr>
+                <h3 class="settlement-header expense-header-secondary">Settlement Details</h3>
+                <div id="settlementDetails"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spotify Card -->
+    <div id="spotify-card" class="spotify-card" style="display: none;">
+        <img src="" alt="Album cover">
+        <div class="track-info">
+            <p class="track-name"></p>
+            <p class="track-artist"></p>
+            <a id="spotify-link" href="#" target="_blank">Listen on Spotify</a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/logic.js"></script>
+    <script src="js/darkMode.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/server.js"></script>
+    </body>
+    <script>
+ let expensePieChart = null;
+
+function generatePieChart() {
+    let table = document.getElementById("expensesTable").querySelector("tbody");
+    let rows = table.querySelectorAll("tr");
+
+    let totals = {};
+
+    rows.forEach((row) => {
+        let payer = row.children[2].innerText.trim();
+        let amount = parseFloat(row.children[3].innerText.replace("₹", "").trim());
+
+        if (!totals[payer]) totals[payer] = 0;
+        totals[payer] += amount;
+    });
+
+    let ctx = document.getElementById("expensePieChart").getContext("2d");
+
+    if (expensePieChart) expensePieChart.destroy();
+
+    expensePieChart = new Chart(ctx, {
+        type: "pie",
+        data: {
+            labels: Object.keys(totals),
+            datasets: [{
+                data: Object.values(totals),
+                backgroundColor: [
+                    "#ff6384", "#36a2eb", "#ffce56",
+                    "#4bc0c0", "#9966ff", "#ff9f40"
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: "bottom" }
+            }
+        }
+    });
+}
+
+
+/* ---- AUTO UPDATE PIE CHART WHEN VALUES CHANGE ---- */
+
+const originalAddExpense = window.addExpense;
+window.addExpense = function() {
+    originalAddExpense();
+    setTimeout(generatePieChart, 200);
+};
+
+document.addEventListener("click", function(e) {
+    if (e.target.classList.contains("delete-expense")) {
+        setTimeout(generatePieChart, 200);
+    }
+});
+
+const originalCalc = window.calculateBalances;
+window.calculateBalances = function() {
+    originalCalc();
+    setTimeout(generatePieChart, 200);
+};
+</script>
+</html>
